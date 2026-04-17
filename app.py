@@ -1,35 +1,24 @@
-from flask import Flask, render_template, request
+import streamlit as st
 import pickle
 
-app = Flask(__name__)
-
-# Load trained model
+# Load model
 model = pickle.load(open("model.pkl", "rb"))
 
-# Home page
-@app.route("/")
-def home():
-    return render_template("index.html")
+st.set_page_config(page_title="Loan Predictor", page_icon="💰")
 
-# Prediction route
-@app.route("/predict", methods=["POST"])
-def predict():
-    try:
-        age = int(request.form["age"])
-        salary = int(request.form["salary"])
+st.title("💰 Loan Prediction System")
 
-        prediction = model.predict([[age, salary]])[0]
+st.write("Enter customer details:")
 
-        if prediction == 1:
-            result = "Customer is likely to BUY the loan"
-        else:
-            result = "Customer is NOT likely to buy the loan"
+# Inputs
+age = st.number_input("Age", min_value=18, max_value=100, step=1)
+salary = st.number_input("Salary", min_value=1000, step=1000)
 
-        return render_template("index.html", prediction_text=result)
+# Button
+if st.button("Predict"):
+    prediction = model.predict([[age, salary]])[0]
 
-    except:
-        return render_template("index.html", prediction_text="Invalid input!")
-
-# Run app
-if __name__ == "__main__":
-    app.run(debug=True)
+    if prediction == 1:
+        st.success("✅ Customer is likely to BUY the loan")
+    else:
+        st.error("❌ Customer is NOT likely to buy the loan")
